@@ -236,6 +236,27 @@ double Mpv::getSpeed() {
     return res;
 }
 
+int Mpv::setVolume(int volume) {
+    std::string cmd = "no-osd set volume " + std::to_string(volume);
+    return mpv_command_string(handle, cmd.c_str());
+}
+
+int Mpv::getVolume() {
+    double res = -1;
+    mpv_get_property(handle, "volume", MPV_FORMAT_DOUBLE, &res);
+    return (int) (res + 0.5);
+}
+
+int Mpv::setMute(bool mute) {
+    return mpv_command_string(handle, mute ? "no-osd set mute yes" : "no-osd set mute no");
+}
+
+bool Mpv::isMuted() {
+    int res = 0;
+    mpv_get_property(handle, "mute", MPV_FORMAT_FLAG, &res);
+    return res != 0;
+}
+
 int Mpv::setVid(int id) {
     std::string cmd = "no-osd set vid ";
     cmd += id < 0 ? "no" : std::to_string(id);

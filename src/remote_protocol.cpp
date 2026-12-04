@@ -108,6 +108,9 @@ button:active{background:#e5484d}
 .dpad button{font-size:26px}
 .ok{background:#e5484d}
 .small{font-size:14px}
+#volrow{display:flex;align-items:center;gap:10px}
+#vol{flex:1;accent-color:#e5484d;height:36px}
+#volv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 h2{margin:6px 0 0;font-size:12px;font-weight:600;color:#8b98a5;letter-spacing:.08em;text-transform:uppercase}
 </style></head><body>
 <div id="info"><div id="title">pplay</div><div id="bar"><div id="fill"></div></div>
@@ -125,6 +128,9 @@ h2{margin:6px 0 0;font-size:12px;font-weight:600;color:#8b98a5;letter-spacing:.0
 <button data-s="-600" class="small">&minus;10 min</button><button data-c="speed/1" class="small">1&times;</button><button data-s="600" class="small">+10 min</button>
 </div>
 <div class="grid row2"><button data-c="speed/2" class="small">Velocidad 2&times;</button><button data-c="speed/4" class="small">Velocidad 4&times;</button></div>
+<h2>Volumen</h2>
+<div class="grid row"><button data-c="volume/-5">&minus; Vol</button><button data-c="mute" id="mute" class="small">Silencio</button><button data-c="volume/5">Vol +</button></div>
+<div id="volrow"><input id="vol" type="range" min="0" max="130" step="5" value="100"><span id="volv">100%</span></div>
 <div id="status">conectando...</div>
 <script>
 function t(s){s=Math.max(0,Math.floor(s||0));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
@@ -138,7 +144,12 @@ function poll(){fetch("/state").then(function(r){return r.json()}).then(function
 document.getElementById("title").textContent=s.playing?s.title:"pplay";
 document.getElementById("pos").textContent=t(s.position);document.getElementById("dur").textContent=t(s.duration);
 document.getElementById("fill").style.width=(s.duration>0?Math.min(100,100*s.position/s.duration):0)+"%";
+if(typeof s.volume==="number"&&document.activeElement!==vol){vol.value=s.volume;document.getElementById("volv").textContent=s.volume+"%"}
+document.getElementById("mute").textContent=s.muted?"Sonido":"Silencio";
 st(s.playing?(s.paused?"en pausa":"reproduciendo"):"sin reproducción")}).catch(function(){st("sin conexión")})}
+var vol=document.getElementById("vol");
+vol.addEventListener("input",function(){document.getElementById("volv").textContent=vol.value+"%"});
+vol.addEventListener("change",function(){send("volume/set/"+vol.value)});
 poll();setInterval(poll,1000);
 </script></body></html>
 )HTML";
@@ -205,6 +216,19 @@ RemoteCommand RemoteProtocol::parseCommand(const std::string &path) {
             cmd.type = RemoteCommand::Type::Seek;
             cmd.value = v;
         }
+    } else if (name == "mute" && arg.empty()) {
+        cmd.type = RemoteCommand::Type::Mute;
+    } else if (name == "volume") {
+        double v;
+        if (arg.compare(0, 4, "set/") == 0) {
+            if (parseNumber(arg.substr(4), v) && v >= 0 && v <= 130) {
+                cmd.type = RemoteCommand::Type::VolumeSet;
+                cmd.value = std::floor(v + 0.5);
+            }
+        } else if (parseNumber(arg, v) && std::fabs(v) >= 1 && std::fabs(v) <= 130) {
+            cmd.type = RemoteCommand::Type::Volume;
+            cmd.value = std::floor(v + 0.5);
+        }
     } else if (name == "speed") {
         double v;
         if (parseNumber(arg, v) && v >= 0.25 && v <= 100) {
@@ -225,12 +249,14 @@ std::string RemoteProtocol::response(int status, const std::string &contentType,
 }
 
 std::string RemoteProtocol::stateJson(const std::string &title, double position, double duration,
-                                      bool paused, bool playing) {
+                                      bool paused, bool playing, int volume, bool muted) {
     return "{\"title\":" + jsonString(title)
            + ",\"position\":" + number(position)
            + ",\"duration\":" + number(duration)
            + ",\"paused\":" + (paused ? "true" : "false")
-           + ",\"playing\":" + (playing ? "true" : "false") + "}";
+           + ",\"playing\":" + (playing ? "true" : "false")
+           + ",\"volume\":" + std::to_string(volume)
+           + ",\"muted\":" + (muted ? "true" : "false") + "}";
 }
 
 const std::string &RemoteProtocol::page() {

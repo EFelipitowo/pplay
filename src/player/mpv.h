@@ -46,6 +46,15 @@ public:
 
     double getSpeed();
 
+    // volume 0-130 (100 = original level), mute
+    int setVolume(int volume);
+
+    int getVolume();
+
+    int setMute(bool mute);
+
+    bool isMuted();
+
     int setVid(int id);
 
     int getVid();

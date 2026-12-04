@@ -2,12 +2,15 @@
 // Phone remote control: the text part of the protocol (no sockets, no UI), testable on a PC.
 //
 //   GET  /            the remote control page (HTML, made for a phone)
-//   GET  /state       {"title":"..","position":12,"duration":3600,"paused":false,"playing":true}
+//   GET  /state       {"title":"..","position":12,"duration":3600,"paused":false,"playing":true,"volume":100,"muted":false}
 //   POST /cmd/key/<name>      up down left right ok back select start l1 r1 l2 r2 fire3 fire4
 //   POST /cmd/playpause
 //   POST /cmd/stop
 //   POST /cmd/seek/<seconds>  relative, "-10", "30"
 //   POST /cmd/speed/<factor>  "1", "2", "0.5"
+//   POST /cmd/volume/<delta>  relative, "-5", "10" (volume is 0-130, 100 = original level)
+//   POST /cmd/volume/set/<n>  absolute, "0".."130"
+//   POST /cmd/mute            toggle
 //
 
 #ifndef PPLAY_REMOTE_PROTOCOL_H
@@ -25,7 +28,10 @@ namespace pplay {
             PlayPause,
             Stop,
             Seek,       // relative, seconds in `value`
-            Speed       // factor in `value`
+            Speed,      // factor in `value`
+            Volume,     // relative, `value` = points to add (negative = lower)
+            VolumeSet,  // absolute, `value` = 0..130
+            Mute        // toggle
         };
 
         Type type = Type::None;
@@ -51,7 +57,7 @@ namespace pplay {
 
         // JSON for GET /state
         static std::string stateJson(const std::string &title, double position, double duration,
-                                     bool paused, bool playing);
+                                     bool paused, bool playing, int volume = 100, bool muted = false);
 
         // the remote control page
         static const std::string &page();

@@ -20,6 +20,7 @@
 #define OPT_SUB_AUTO            "SUB_AUTO" // on, off: choose the subtitles when a video is loaded
 #define OPT_REMOTE              "REMOTE" // on, off: phone remote control (web page served on the LAN)
 #define OPT_REMOTE_PORT         "REMOTE_PORT" // TCP port of the remote control page
+#define OPT_VOLUME              "VOLUME" // 0-130 (mpv volume, 100 = original), last level used
 #define OPT_SUB_LANGS           "SUB_LANGS" // order of preference, see subtitle_pref.h
 
 class Main;

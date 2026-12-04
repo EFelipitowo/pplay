@@ -44,6 +44,9 @@ Player::Player(Main *_main) : Rectangle(_main->getSize()) {
     mpv = new Mpv(main->getIo()->getDataPath() + "mpv", true, resolveHwdec(),
               main->getConfig()->getOption(OPT_SW_SPEED)->getString());
 
+    // last volume used (VOLUME in pplay.cfg)
+    setVolume(main->getConfig()->getOption(OPT_VOLUME)->getInteger(), false);
+
 #ifndef FULL_TEXTURE_TEST
     texture = new VideoTexture(main, pos);
     texture->setOutlineColor(Color::Red);
@@ -248,6 +251,8 @@ void Player::autoSelectSubtitle() {
 }
 
 void Player::onLoadEvent() {
+    // mpv may bring a volume of its own from a saved position: ours wins
+    mpv->setVolume(volume);
     updateBitmapSubtitles();
 
     // add external subtitles first so they show up in the track list below
@@ -376,6 +381,10 @@ void Player::onStopEvent(int reason) {
 }
 
 void Player::onUpdate() {
+    // the volume is written to pplay.cfg two seconds after the last change (a phone sends many)
+    if (volumeSaveTicks > 0 && --volumeSaveTicks == 0) {
+        main->getConfig()->save();
+    }
     //TODO: cache-buffering-state
     if (hwdecNotice) {
         hwdecNotice = false;
@@ -450,6 +459,15 @@ bool Player::onInput(c2d::Input::Player *players) {
     }
 #endif
 
+    // volume: Square down, Triangle up (also with the OSD on screen)
+    if (keys & Input::Key::Fire3) {
+        changeVolume(-5);
+        return true;
+    } else if (keys & Input::Key::Fire4) {
+        changeVolume(5);
+        return true;
+    }
+
     if (osd->isVisible()) {
         return C2DObject::onInput(players);
     }
@@ -511,6 +529,33 @@ int Player::getAudioStream() {
 
 int Player::getSubtitleStream() {
     return mpv->getSid();
+}
+
+void Player::setVolume(int v, bool show) {
+    volume = v < 0 ? 0 : (v > 130 ? 130 : v);
+    mpv->setVolume(volume);
+    if (volume > 0 && mpv->isMuted()) {
+        mpv->setMute(false);
+    }
+    main->getConfig()->getOption(OPT_VOLUME)->setInteger(volume);
+    volumeSaveTicks = 120;
+    if (show) {
+        main->getStatus()->show("Volume", std::to_string(volume) + "%");
+    }
+}
+
+void Player::changeVolume(int delta) {
+    setVolume(volume + delta);
+}
+
+void Player::toggleMute() {
+    const bool mute = !mpv->isMuted();
+    mpv->setMute(mute);
+    main->getStatus()->show("Volume", mute ? std::string("Muted") : std::to_string(volume) + "%");
+}
+
+bool Player::isMuted() {
+    return mpv->isMuted();
 }
 
 void Player::setSpeed(double speed) {

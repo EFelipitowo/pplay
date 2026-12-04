@@ -55,12 +55,33 @@ static void protocol() {
     CHECK(RemoteProtocol::parseCommand("/cmd/speed/0.5").type == T::Speed);
     CHECK(RemoteProtocol::parseCommand("/cmd/speed/0").type == T::None);
     CHECK(RemoteProtocol::parseCommand("/cmd/speed/1000").type == T::None);
+    // volume: relative, absolute, mute
+    c = RemoteProtocol::parseCommand("/cmd/volume/-5");
+    CHECK(c.type == T::Volume && c.value == -5);
+    c = RemoteProtocol::parseCommand("/cmd/volume/10");
+    CHECK(c.type == T::Volume && c.value == 10);
+    c = RemoteProtocol::parseCommand("/cmd/volume/set/80");
+    CHECK(c.type == T::VolumeSet && c.value == 80);
+    c = RemoteProtocol::parseCommand("/cmd/volume/set/0");
+    CHECK(c.type == T::VolumeSet && c.value == 0);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/set/130").type == T::VolumeSet);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/set/131").type == T::None);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/set/-1").type == T::None);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/set/").type == T::None);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/0").type == T::None);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/500").type == T::None);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/abc").type == T::None);
+    CHECK(RemoteProtocol::parseCommand("/cmd/volume/").type == T::None);
+    CHECK(RemoteProtocol::parseCommand("/cmd/mute").type == T::Mute);
+    CHECK(RemoteProtocol::parseCommand("/cmd/mute/1").type == T::None);
     CHECK(RemoteProtocol::parseCommand("/state").type == T::None);
     CHECK(RemoteProtocol::parseCommand("/cmd/").type == T::None);
 
     std::string j = RemoteProtocol::stateJson("a \"b\"\\c\n\x01", 12.34, 100, true, true);
     CHECK(j == "{\"title\":\"a \\\"b\\\"\\\\c\\n\\u0001\",\"position\":12.3,\"duration\":100.0,"
-               "\"paused\":true,\"playing\":true}");
+               "\"paused\":true,\"playing\":true,\"volume\":100,\"muted\":false}");
+    CHECK(RemoteProtocol::stateJson("x", 0, 0, false, false, 75, true).find("\"volume\":75,\"muted\":true}") != std::string::npos);
+    CHECK(RemoteProtocol::page().find("volume/set/") != std::string::npos);
 
     std::string r = RemoteProtocol::response(200, "text/plain", "hi");
     CHECK(r.find("HTTP/1.1 200 OK\r\n") == 0);

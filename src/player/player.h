@@ -35,6 +35,17 @@ public:
 
     void setSpeed(double speed);
 
+    // volume 0-130 (100 = original), saved in pplay.cfg (VOLUME) a moment after the last change
+    void setVolume(int volume, bool show = true);
+
+    void changeVolume(int delta);
+
+    int getVolume() const { return volume; }
+
+    void toggleMute();
+
+    bool isMuted();
+
     bool isFullscreen();
 
     void setFullscreen(bool maximize, bool hide = false);
@@ -66,6 +77,9 @@ public:
     bool onInput(c2d::Input::Player *players) override;
 
 private:
+
+    int volume = 100;
+    int volumeSaveTicks = 0;
 
     void onUpdate() override;
 

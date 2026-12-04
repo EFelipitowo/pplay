@@ -266,7 +266,8 @@ void Main::updateRemote() {
                 playing ? player->getTitle() : "",
                 playing ? (double) player->getMpv()->getPosition() : 0,
                 playing ? (double) player->getMpv()->getDuration() : 0,
-                playing && player->getMpv()->isPaused(), playing));
+                playing && player->getMpv()->isPaused(), playing,
+                player->getVolume(), player->isMuted()));
     }
 }
 
@@ -300,6 +301,18 @@ void Main::onRemoteCommand(const pplay::RemoteCommand &cmd) {
                 break;
             }
         }
+        return;
+    }
+
+    // the volume can be changed any time (the level is kept for the next video)
+    if (cmd.type == Type::Volume) {
+        player->changeVolume((int) cmd.value);
+        return;
+    } else if (cmd.type == Type::VolumeSet) {
+        player->setVolume((int) cmd.value);
+        return;
+    } else if (cmd.type == Type::Mute) {
+        player->toggleMute();
         return;
     }
 

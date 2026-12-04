@@ -27,6 +27,7 @@ PPLAYConfig::PPLAYConfig(Main *main, int version)
     // subtitles picked automatically: Latin American Spanish, Spanish, English, English (UK)
     addOption({OPT_SUB_AUTO, "on"});
     addOption({OPT_SUB_LANGS, "es-419,es,en,en-GB"});
+    addOption({OPT_VOLUME, (int) 100});
     // phone remote control: open http://<console ip>:<port> on the phone
     addOption({OPT_REMOTE, "on"});
     addOption({OPT_REMOTE_PORT, (int) 8080});
@@ -73,6 +74,13 @@ PPLAYConfig::PPLAYConfig(Main *main, int version)
         const int port = getOption(OPT_REMOTE_PORT)->getInteger();
         if (port < 1024 || port > 65535) {
             getOption(OPT_REMOTE_PORT)->setInteger(8080);
+        }
+    }
+
+    {
+        const int volume = getOption(OPT_VOLUME)->getInteger();
+        if (volume < 0 || volume > 130) {
+            getOption(OPT_VOLUME)->setInteger(100);
         }
     }
 

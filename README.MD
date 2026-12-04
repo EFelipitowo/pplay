@@ -34,7 +34,7 @@ What this fork adds
 | Software decoding     | `SW_DECODE_SPEED` (quality / balanced / fast) to trade picture quality for fluidity on Hi10 / HEVC; memory defaults that keep big 1080p files from exhausting the console's RAM.                                       |
 | Menus                 | Long lists scroll with the cursor centered and a position counter (`12/48`); a working **Options menu** on PS4.                                                                                                       |
 | Subtitles             | External subtitles next to the video, legacy text encodings converted to UTF-8, **PGS / VobSub / DVB (image) subtitles** drawn on the CPU (no more solid blue screen), and **automatic selection** by language order.   |
-| Controls              | Fixed OSD rewind buttons (they moved forward), L1/R1 seek ±10 s, **left analog stick** navigation next to the D-pad, a controller switched on after the app started is detected.                                      |
+| Controls              | **Volume** control (kept between videos and sessions), fixed OSD rewind buttons (they moved forward), L1/R1 seek ±10 s, **left analog stick** navigation next to the D-pad, a controller switched on after the app started is detected.                                      |
 | **Phone remote**      | A web page served by the console: open it on your phone and use it as the controller (handy when the pad turns itself off).                                                                                           |
 | Network               | Remote (http / ftp / smb) listings run in a thread with a timeout and can be cancelled with O, instead of freezing the app.                                                                                           |
 | Tests and CI          | Host tests for the menus, subtitles, language choice, analog stick, remote protocol/server and the decoder (against a libSceVideodec2 mock). A GitHub Actions workflow builds the `.pkg` and publishes releases.      |
@@ -45,7 +45,7 @@ Controls (PS4)
 |---------|---------------------------------------------------------------------------------------------------------------------|
 | Browser | D-pad or **left stick**: move. X: open. O: back. Left / Right: switch menus and windows.                            |
 | Player  | X or D-pad Down: show the OSD. O or D-pad Left: leave full screen. D-pad Right: video / audio / subtitle menu.      |
-| Player  | **L1 / R1**: back / forward 10 s. L2: normal speed. R2: faster (x2 each press, up to x100).                         |
+| Player  | **Square / Triangle**: volume down / up (steps of 5, the level is saved). **L1 / R1**: back / forward 10 s. L2: normal speed. R2: faster (x2 each press, up to x100).                         |
 | OSD     | Left / Right to select, X to press: -10 min, -1 min, pause, stop, +1 min, +10 min.                                  |
 
 Phone remote control
@@ -56,7 +56,7 @@ When the controller turns itself off to save battery, the phone can be the contr
 2. Start pPlay: a message shows `http://<console ip>:8080` (also shown while **Options → Phone remote** is open).
 3. Open that address in the phone browser. **It must be `http://`, not `https://`** (the server has no certificate;
    if the browser forces https, turn off "always use secure connections" / HTTPS-only mode).
-4. You get a D-pad, OK, Back, Start, play / pause, -10 s / +10 s, +-1 min, +-10 min, stop, speed and the title and progress of
+4. You get a D-pad, OK, Back, Start, play / pause, -10 s / +10 s, +-1 min, +-10 min, stop, speed, **volume** (buttons, slider and mute) and the title and progress of
    the video.
 
 The buttons are pressed exactly like the controller ones, so everything works: browser, menus and player.
@@ -105,6 +105,7 @@ Configuration (`/data/pplay/pplay.cfg`)
 | `SUB_AUTO`         | `on`                     | Choose the subtitles when a video loads                                      |
 | `SUB_LANGS`        | `es-419,es,en,en-GB`     | Order of preference for the automatic choice                                 |
 | `TMDB_LANGUAGE`    | `en-US`                  | Language of the TMDB covers and synopsis                                     |
+| `VOLUME`           | `100`                    | Last volume used, 0-130 (100 = original level); saved when you change it    |
 | `REMOTE`           | `on`                     | Phone remote control                                                         |
 | `REMOTE_PORT`      | `8080`                   | Port of the remote page (1024-65535)                                         |
 
